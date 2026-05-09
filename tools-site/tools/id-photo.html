@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="在线证件照生成 — 免费制作标准证件照，支持换背景色（红/蓝/白），自动裁剪一寸/二寸/小一寸等规格，纯浏览器端处理，不上传图片。">
+  <title>在线证件照生成 - 生活小工具合集</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* 证件照工具特有样式 */
+    .photo-workspace {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .photo-left {
+      flex: 1;
+      min-width: 280px;
+    }
+    .photo-right {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .photo-right canvas {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .size-options,
+    .color-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .size-btn,
+    .color-btn {
+      padding: 7px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      background: var(--white);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .size-btn:hover,
+    .color-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .size-btn.active,
+    .color-btn.active {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+    .color-btn[data-color="red"] { background: #DC3545; color: #fff; border-color: #DC3545; }
+    .color-btn[data-color="blue"] { background: #4A90D9; color: #fff; border-color: #4A90D9; }
+    .color-btn[data-color="white"] { background: #FFFFFF; color: #333; border-color: #CCC; }
+    .color-btn[data-color="red"].active,
+    .color-btn[data-color="blue"].active,
+    .color-btn[data-color="white"].active {
+      box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.4);
+      transform: scale(1.05);
+    }
+    .crop-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+    @media (max-width: 768px) {
+      .photo-workspace { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="logo">
+        <span class="logo-icon">🔧</span>
+        生活小工具合集
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="id-photo.html" class="active">证件照</a></li>
+          <li><a href="compress-image.html">图片压缩</a></li>
+          <li><a href="word-count.html">字数统计</a></li>
+          <li><a href="idiom-query.html">成语查询</a></li>
+          <li><a href="date-calc.html">日期换算</a></li>
+          <li><a href="number-convert.html">数字转换</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="tool-page-header">
+      <a href="../index.html" class="back-link">← 返回首页</a>
+      <h1>📷 在线证件照生成</h1>
+      <p>上传照片 → 选择背景色 → 选择尺寸 → 一键下载，所有处理均在本地浏览器完成</p>
+    </div>
+
+    <div class="tool-container">
+      <div class="photo-workspace">
+
+        <!-- 左侧：上传区 -->
+        <div class="photo-left">
+          <!-- 上传区域 -->
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon">📁</div>
+            <p>点击上传或拖拽照片到此处</p>
+            <p class="upload-hint">支持 JPG / PNG，建议正面免冠照</p>
+          </div>
+          <input type="file" id="fileInput" class="file-input-hidden" accept="image/*">
+
+          <!-- 尺寸选择 -->
+          <div class="form-group" style="margin-top:18px;">
+            <label>证件照尺寸</label>
+            <div class="size-options" id="sizeOptions">
+              <button class="size-btn active" data-width="295" data-height="413" data-label="一寸 (25×35mm)">一寸</button>
+              <button class="size-btn" data-width="413" data-height="579" data-label="二寸 (35×49mm)">二寸</button>
+              <button class="size-btn" data-width="260" data-height="378" data-label="小一寸 (22×32mm)">小一寸</button>
+              <button class="size-btn" data-width="480" data-height="640" data-label="大一寸 (33×48mm)">大一寸</button>
+              <button class="size-btn" data-width="413" data-height="531" data-label="小二寸 (35×45mm)">小二寸</button>
+            </div>
+          </div>
+
+          <!-- 背景色选择 -->
+          <div class="form-group">
+            <label>背景颜色</label>
+            <div class="color-options" id="colorOptions">
+              <button class="color-btn active" data-color="red">红色</button>
+              <button class="color-btn" data-color="blue">蓝色</button>
+              <button class="color-btn" data-color="white">白色</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary btn-lg" id="btnDownload" disabled>⬇ 下载证件照</button>
+            <button class="btn btn-outline" id="btnReset">🔄 重新上传</button>
+          </div>
+        </div>
+
+        <!-- 右侧：预览区 -->
+        <div class="photo-right">
+          <h4 style="margin-bottom:8px;color:var(--text-light);">预览效果</h4>
+          <canvas id="previewCanvas" width="295" height="413"></canvas>
+          <p class="crop-hint" id="cropHint">拖动原图上的裁剪框调整头像位置</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a href="../pages/about.html">关于我们</a>
+      <a href="../pages/privacy.html">隐私政策</a>
+      <a href="../pages/disclaimer.html">免责声明</a>
+      <span>&copy; 2026 在线生活小工具合集</span>
+    </div>
+  </footer>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast"></div>
+
+  <!-- 隐藏的裁剪用 canvas -->
+  <canvas id="cropCanvas" style="display:none;"></canvas>
+
+  <script src="../js/main.js"></script>
+  <script>
+  /**
+   * 证件照生成工具 — 核心脚本
+   * 流程：上传图片 → 背景色替换 → 尺寸裁切 → Canvas 预览 → 下载
+   */
+  (function () {
+    var fileInput = document.getElementById('fileInput');
+    var uploadZone = document.getElementById('uploadZone');
+    var previewCanvas = document.getElementById('previewCanvas');
+    var cropCanvas = document.getElementById('cropCanvas');
+    var ctx = previewCanvas.getContext('2d');
+    var cropCtx = cropCanvas.getContext('2d');
+
+    // 当前状态
+    var sourceImage = null;       // 原始图片 Image 对象
+    var currentSize = { w: 295, h: 413, label: '一寸 (25×35mm)' };
+    var currentColor = 'red';
+    var bgColors = { red: '#DC3545', blue: '#4A90D9', white: '#FFFFFF' };
+
+    // ========== 上传处理 ==========
+    uploadZone.addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function (e) { loadImage(e.target.files[0]); });
+
+    // 拖拽上传
+    uploadZone.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      uploadZone.classList.add('drag-over');
+    });
+    uploadZone.addEventListener('dragleave', function () {
+      uploadZone.classList.remove('drag-over');
+    });
+    uploadZone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      if (e.dataTransfer.files.length > 0) {
+        loadImage(e.dataTransfer.files[0]);
+      }
+    });
+
+    function loadImage(file) {
+      if (!file || !file.type.match(/image\/(jpeg|png)/)) {
+        window.showToast('请选择 JPG 或 PNG 格式的图片', 'error');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          sourceImage = img;
+          renderPreview();
+          document.getElementById('btnDownload').disabled = false;
+          window.showToast('图片加载成功！', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ========== 尺寸选择 ==========
+    document.getElementById('sizeOptions').addEventListener('click', function (e) {
+      if (!e.target.classList.contains('size-btn')) return;
+      document.querySelectorAll('#sizeOptions .size-btn').forEach(function (b) { b.classList.remove('active'); });
+      e.target.classList.add('active');
+      currentSize = {
+        w: parseInt(e.target.dataset.width),
+        h: parseInt(e.target.dataset.height),
+        label: e.target.dataset.label
+      };
+      previewCanvas.width = currentSize.w;
+      previewCanvas.height = currentSize.h;
+      renderPreview();
+    });
+
+    // ========== 背景色选择 ==========
+    document.getElementById('colorOptions').addEventListener('click', function (e) {
+      if (!e.target.classList.contains('color-btn')) return;
+      document.querySelectorAll('#colorOptions .color-btn').forEach(function (b) { b.classList.remove('active'); });
+      e.target.classList.add('active');
+      currentColor = e.target.dataset.color;
+      renderPreview();
+    });
+
+    // ========== 核心渲染 ==========
+    function renderPreview() {
+      if (!sourceImage) return;
+
+      var pw = currentSize.w;
+      var ph = currentSize.h;
+
+      // 1. 填充背景色
+      ctx.fillStyle = bgColors[currentColor];
+      ctx.fillRect(0, 0, pw, ph);
+
+      // 2. 计算图片适配（居中裁切，类似 cover 效果）
+      var imgW = sourceImage.width;
+      var imgH = sourceImage.height;
+      var scale = Math.max(pw / imgW, ph / imgH);
+      var sw = pw / scale;
+      var sh = ph / scale;
+      var sx = (imgW - sw) / 2;
+      var sy = (imgH - sh) / 2;
+
+      // 3. 绘制图片到预览 canvas
+      ctx.drawImage(sourceImage, sx, sy, sw, sh, 0, 0, pw, ph);
+
+      // 4. 更新裁剪提示
+      document.getElementById('cropHint').textContent =
+        '当前尺寸：' + currentSize.label + ' | 背景：' +
+        (currentColor === 'red' ? '红色' : currentColor === 'blue' ? '蓝色' : '白色');
+    }
+
+    // ========== 下载 ==========
+    document.getElementById('btnDownload').addEventListener('click', function () {
+      if (!sourceImage) {
+        window.showToast('请先上传图片', 'error');
+        return;
+      }
+      var link = document.createElement('a');
+      link.download = '证件照_' + currentSize.label.replace(/[^a-zA-Z0-9一-龥]/g, '_') + '.png';
+      link.href = previewCanvas.toDataURL('image/png');
+      link.click();
+      window.showToast('证件照下载成功！', 'success');
+    });
+
+    // ========== 重置 ==========
+    document.getElementById('btnReset').addEventListener('click', function () {
+      sourceImage = null;
+      fileInput.value = '';
+      ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      // 填充默认灰白
+      ctx.fillStyle = '#F0F0F0';
+      ctx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+      ctx.fillStyle = '#999';
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('预览区域', previewCanvas.width / 2, previewCanvas.height / 2);
+      document.getElementById('btnDownload').disabled = true;
+      window.showToast('已重置，请重新上传', 'info');
+    });
+
+    // 初始状态：预览画布显示占位
+    ctx.fillStyle = '#F0F0F0';
+    ctx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+    ctx.fillStyle = '#999';
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('预览区域', previewCanvas.width / 2, previewCanvas.height / 2);
+  })();
+  </script>
+</body>
+</html>

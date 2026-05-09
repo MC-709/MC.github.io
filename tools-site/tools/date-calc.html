@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="日期时间换算器 — 免费在线计算两个日期之间的天数差、日期加减天数、工作日统计，支持公历日期，本地浏览器运算。">
+  <title>日期时间换算器 - 生活小工具合集</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="logo">
+        <span class="logo-icon">🔧</span>
+        生活小工具合集
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="id-photo.html">证件照</a></li>
+          <li><a href="compress-image.html">图片压缩</a></li>
+          <li><a href="word-count.html">字数统计</a></li>
+          <li><a href="idiom-query.html">成语查询</a></li>
+          <li><a href="date-calc.html" class="active">日期换算</a></li>
+          <li><a href="number-convert.html">数字转换</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="tool-page-header">
+      <a href="../index.html" class="back-link">← 返回首页</a>
+      <h1>📅 日期时间换算器</h1>
+      <p>计算两个日期之间的天数差 / 日期加减天数 / 工作日统计</p>
+    </div>
+
+    <div class="tool-container">
+
+      <!-- ===== 模式一：日期差计算 ===== -->
+      <h3 style="margin-bottom:14px;color:var(--primary-dark);">📏 日期差计算</h3>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:180px;">
+          <label>开始日期</label>
+          <input type="date" id="dateStart">
+        </div>
+        <div class="form-group" style="flex:1;min-width:180px;">
+          <label>结束日期</label>
+          <input type="date" id="dateEnd">
+        </div>
+        <div class="form-group" style="flex:0 0 auto;">
+          <button class="btn btn-primary" id="btnCalcDiff">计算日期差</button>
+        </div>
+      </div>
+      <div class="result-box" id="resultDiff"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:28px 0;">
+
+      <!-- ===== 模式二：日期加减 ===== -->
+      <h3 style="margin-bottom:14px;color:var(--primary-dark);">➕ 日期加减计算</h3>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:180px;">
+          <label>基准日期</label>
+          <input type="date" id="dateBase">
+        </div>
+        <div class="form-group" style="flex:1;min-width:140px;">
+          <label>运算方式</label>
+          <select id="opType">
+            <option value="add">加天数 (+)</option>
+            <option value="subtract">减天数 (−)</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1;min-width:120px;">
+          <label>天数</label>
+          <input type="number" id="dayCount" value="30" min="0" max="36500">
+        </div>
+        <div class="form-group" style="flex:0 0 auto;">
+          <button class="btn btn-primary" id="btnCalcAddSub">计算</button>
+        </div>
+      </div>
+      <div class="result-box" id="resultAddSub"></div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:28px 0;">
+
+      <!-- ===== 模式三：工作日计算 ===== -->
+      <h3 style="margin-bottom:14px;color:var(--primary-dark);">💼 工作日统计</h3>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:180px;">
+          <label>开始日期</label>
+          <input type="date" id="workStart">
+        </div>
+        <div class="form-group" style="flex:1;min-width:180px;">
+          <label>结束日期</label>
+          <input type="date" id="workEnd">
+        </div>
+        <div class="form-group" style="flex:0 0 auto;">
+          <button class="btn btn-primary" id="btnCalcWorkday">统计工作日</button>
+        </div>
+      </div>
+      <div class="result-box" id="resultWorkday"></div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a href="../pages/about.html">关于我们</a>
+      <a href="../pages/privacy.html">隐私政策</a>
+      <a href="../pages/disclaimer.html">免责声明</a>
+      <span>&copy; 2026 在线生活小工具合集</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="../js/main.js"></script>
+  <script>
+  /**
+   * 日期时间换算器 — 核心脚本
+   * 功能：日期差计算 / 日期加减 / 工作日统计
+   */
+  (function () {
+    // 设置默认日期值
+    var today = new Date();
+    var dateStr = formatDate(today);
+    var nextMonth = new Date(today);
+    nextMonth.setMonth(nextMonth.getMonth() + 1);
+    var nextStr = formatDate(nextMonth);
+
+    document.getElementById('dateStart').value = dateStr;
+    document.getElementById('dateEnd').value = nextStr;
+    document.getElementById('dateBase').value = dateStr;
+    document.getElementById('workStart').value = dateStr;
+    document.getElementById('workEnd').value = nextStr;
+
+    function formatDate(d) {
+      var y = d.getFullYear();
+      var m = ('0' + (d.getMonth() + 1)).slice(-2);
+      var day = ('0' + d.getDate()).slice(-2);
+      return y + '-' + m + '-' + day;
+    }
+
+    function parseDate(str) {
+      var parts = str.split('-');
+      return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    }
+
+    // ===== 日期差计算 =====
+    document.getElementById('btnCalcDiff').addEventListener('click', function () {
+      var d1 = parseDate(document.getElementById('dateStart').value);
+      var d2 = parseDate(document.getElementById('dateEnd').value);
+
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime())) {
+        window.showToast('请选择有效的日期', 'error');
+        return;
+      }
+
+      var diffTime = d2.getTime() - d1.getTime();
+      var diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+      var absDays = Math.abs(diffDays);
+      var weeks = Math.floor(absDays / 7);
+      var remainDays = absDays % 7;
+      var months = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+      var direction = diffDays >= 0 ? '之后' : '之前';
+
+      var box = document.getElementById('resultDiff');
+      box.innerHTML = '<h4>计算结果</h4>' +
+        '<p>从 <strong>' + document.getElementById('dateStart').value + '</strong> 到 <strong>' + document.getElementById('dateEnd').value + '</strong></p>' +
+        '<p>相差：<strong style="font-size:1.2rem;color:var(--primary);">' + absDays + '</strong> 天（' + direction + '）</p>' +
+        '<p>约合：<strong>' + weeks + '</strong> 周 <strong>' + remainDays + '</strong> 天 | 约 <strong>' + Math.abs(months) + '</strong> 个月</p>';
+      box.classList.add('show');
+    });
+
+    // ===== 日期加减计算 =====
+    document.getElementById('btnCalcAddSub').addEventListener('click', function () {
+      var base = parseDate(document.getElementById('dateBase').value);
+      var days = parseInt(document.getElementById('dayCount').value) || 0;
+      var op = document.getElementById('opType').value;
+
+      if (isNaN(base.getTime())) {
+        window.showToast('请选择有效的日期', 'error');
+        return;
+      }
+
+      var result = new Date(base);
+      if (op === 'add') {
+        result.setDate(result.getDate() + days);
+      } else {
+        result.setDate(result.getDate() - days);
+      }
+
+      var dayOfWeek = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+      var dow = dayOfWeek[result.getDay()];
+
+      var box = document.getElementById('resultAddSub');
+      box.innerHTML = '<h4>计算结果</h4>' +
+        '<p>基准日期：<strong>' + document.getElementById('dateBase').value + '</strong></p>' +
+        '<p>' + (op === 'add' ? '加' : '减') + ' <strong>' + days + '</strong> 天后：<strong style="font-size:1.2rem;color:var(--primary);">' + formatDate(result) + '</strong></p>' +
+        '<p>那天是：<strong>' + dow + '</strong></p>';
+      box.classList.add('show');
+    });
+
+    // ===== 工作日统计 =====
+    document.getElementById('btnCalcWorkday').addEventListener('click', function () {
+      var d1 = parseDate(document.getElementById('workStart').value);
+      var d2 = parseDate(document.getElementById('workEnd').value);
+
+      if (isNaN(d1.getTime()) || isNaN(d2.getTime())) {
+        window.showToast('请选择有效的日期', 'error');
+        return;
+      }
+
+      if (d1 > d2) {
+        var tmp = d1; d1 = d2; d2 = tmp;
+      }
+
+      var totalDays = 0;
+      var workDays = 0;
+      var weekendDays = 0;
+      var cur = new Date(d1);
+
+      while (cur <= d2) {
+        totalDays++;
+        var dow = cur.getDay();
+        if (dow === 0 || dow === 6) {
+          weekendDays++;
+        } else {
+          workDays++;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      var box = document.getElementById('resultWorkday');
+      box.innerHTML = '<h4>统计结果</h4>' +
+        '<p>从 <strong>' + formatDate(d1) + '</strong> 到 <strong>' + formatDate(d2) + '</strong></p>' +
+        '<p>总天数：<strong>' + totalDays + '</strong> 天</p>' +
+        '<p>工作日：<strong style="font-size:1.2rem;color:var(--primary);">' + workDays + '</strong> 天</p>' +
+        '<p>周末天数：<strong>' + weekendDays + '</strong> 天</p>';
+      box.classList.add('show');
+    });
+  })();
+  </script>
+</body>
+</html>

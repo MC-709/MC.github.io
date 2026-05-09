@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="数字大小写转换 — 免费在线将阿拉伯数字转换为中文大写或小写金额，支持整数和小数，本地浏览器运算。">
+  <title>数字大小写转换 - 生活小工具合集</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .convert-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+    .convert-tab {
+      padding: 10px 24px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .convert-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .convert-tab:hover {
+      color: var(--primary-dark);
+    }
+    .number-display {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-align: center;
+      padding: 20px;
+      background: var(--primary-bg);
+      border-radius: var(--radius-sm);
+      margin-top: 12px;
+      word-break: break-all;
+    }
+    .number-display.small {
+      font-size: 1.4rem;
+    }
+    .input-with-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .input-with-btns input {
+      flex: 1;
+    }
+    .quick-numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .quick-num {
+      padding: 4px 10px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-radius: 14px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: background var(--transition);
+    }
+    .quick-num:hover {
+      background: #D4E6F9;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="logo"><span class="logo-icon">🔧</span>生活小工具合集</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="菜单">☰</button>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="id-photo.html">证件照</a></li>
+          <li><a href="compress-image.html">图片压缩</a></li>
+          <li><a href="word-count.html">字数统计</a></li>
+          <li><a href="idiom-query.html">成语查询</a></li>
+          <li><a href="date-calc.html">日期换算</a></li>
+          <li><a href="number-convert.html" class="active">数字转换</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="tool-page-header">
+      <a href="../index.html" class="back-link">← 返回首页</a>
+      <h1>🔢 数字大小写转换</h1>
+      <p>阿拉伯数字 ↔ 中文小写 ↔ 中文大写（财务金额），支持整数和小数</p>
+    </div>
+
+    <div class="tool-container">
+      <!-- 模式切换 -->
+      <div class="convert-tabs">
+        <button class="convert-tab active" data-mode="num2cn">阿拉伯 → 中文</button>
+        <button class="convert-tab" data-mode="cn2num">中文 → 阿拉伯</button>
+      </div>
+
+      <!-- 模式一：阿拉伯 → 中文 -->
+      <div id="panelNum2Cn">
+        <div class="form-group">
+          <label>输入阿拉伯数字</label>
+          <div class="input-with-btns">
+            <input type="text" id="inputNumber" placeholder="例如：1234567.89">
+            <button class="btn btn-outline btn-sm" id="btnClearNum">清空</button>
+          </div>
+        </div>
+        <div class="quick-numbers" id="quickNums">
+          <span style="font-size:0.8rem;color:var(--text-muted);line-height:2;">快捷示例：</span>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label>转换结果</label>
+          <div class="number-display" id="resultLower">--</div>
+          <div style="margin-top:4px;font-size:0.8rem;color:var(--text-muted);">▲ 中文小写</div>
+          <button class="btn btn-outline btn-sm copy-btn" data-target="resultLower" style="margin-top:8px;">📋 复制</button>
+        </div>
+        <div class="form-group">
+          <label>财务大写金额</label>
+          <div class="number-display" id="resultUpper">--</div>
+          <div style="margin-top:4px;font-size:0.8rem;color:var(--text-muted);">▲ 中文大写（财务用）</div>
+          <button class="btn btn-outline btn-sm copy-btn" data-target="resultUpper" style="margin-top:8px;">📋 复制</button>
+        </div>
+      </div>
+
+      <!-- 模式二：中文 → 阿拉伯 -->
+      <div id="panelCn2Num" hidden>
+        <div class="form-group">
+          <label>输入中文数字</label>
+          <div class="input-with-btns">
+            <input type="text" id="inputChinese" placeholder="例如：一百二十三万四千五百六十七">
+            <button class="btn btn-outline btn-sm" id="btnClearCn">清空</button>
+          </div>
+          <span class="hint">支持中文小写（一百二十三）和大写（壹佰贰拾叁）</span>
+        </div>
+        <div class="form-group">
+          <label>转换结果（阿拉伯数字）</label>
+          <div class="number-display" id="resultArabic">--</div>
+          <button class="btn btn-outline btn-sm copy-btn" data-target="resultArabic" style="margin-top:8px;">📋 复制</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a href="../pages/about.html">关于我们</a>
+      <a href="../pages/privacy.html">隐私政策</a>
+      <a href="../pages/disclaimer.html">免责声明</a>
+      <span>&copy; 2026 在线生活小工具合集</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script src="../js/main.js"></script>
+  <script>
+  /**
+   * 数字大小写转换 — 核心脚本
+   * 功能：阿拉伯数字 ↔ 中文小写 ↔ 中文大写（财务金额）
+   */
+  (function () {
+    // 字符映射
+    var CN_LOWER = ['零','一','二','三','四','五','六','七','八','九'];
+    var CN_UPPER = ['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'];
+    var CN_UNITS_SMALL = ['','十','百','千'];
+    var CN_UNITS_BIG = ['','万','亿','万亿'];
+    var CN_UPPER_UNITS_SMALL = ['','拾','佰','仟'];
+    var CN_UPPER_UNITS_BIG = ['','万','亿','万亿'];
+
+    // ========== 阿拉伯 → 中文小写 ==========
+    function numToLower(num) {
+      if (num === 0) return '零';
+      var str = num.toString();
+      var parts = str.split('.');
+      var intPart = parts[0];
+      var decPart = parts[1] || '';
+
+      var result = '';
+      // 处理整数部分
+      if (intPart === '0' || intPart === '') {
+        result = '零';
+      } else {
+        result = convertIntPart(intPart, CN_LOWER, CN_UNITS_SMALL, CN_UNITS_BIG);
+      }
+
+      // 处理小数部分
+      if (decPart) {
+        result += '点';
+        for (var i = 0; i < decPart.length; i++) {
+          result += CN_LOWER[parseInt(decPart[i])];
+        }
+      }
+
+      return result;
+    }
+
+    // ========== 阿拉伯 → 中文大写（财务） ==========
+    function numToUpper(num) {
+      if (num === 0) return '零元整';
+      var str = num.toFixed(2); // 保留两位小数
+      var parts = str.split('.');
+      var intPart = parts[0];
+      var decPart = parts[1];
+
+      var result = '';
+      if (intPart === '0' || intPart === '') {
+        result = ''; // 纯小数不加"零"前缀
+      } else {
+        result = convertIntPart(intPart, CN_UPPER, CN_UPPER_UNITS_SMALL, CN_UPPER_UNITS_BIG);
+        result += '元';
+      }
+
+      // 角分处理
+      var jiao = parseInt(decPart[0]);
+      var fen = parseInt(decPart[1]);
+      if (jiao === 0 && fen === 0) {
+        result += '整';
+      } else {
+        if (jiao > 0) result += CN_UPPER[jiao] + '角';
+        if (fen > 0) result += CN_UPPER[fen] + '分';
+      }
+
+      return result;
+    }
+
+    function convertIntPart(intStr, digits, smallUnits, bigUnits) {
+      var len = intStr.length;
+      if (len > 16) return '数字太大，暂不支持';
+
+      // 从右往左每4位一组
+      var groups = [];
+      var s = intStr;
+      while (s.length > 0) {
+        var start = Math.max(0, s.length - 4);
+        groups.unshift(s.substring(start));
+        s = s.substring(0, start);
+      }
+
+      var result = '';
+      for (var g = 0; g < groups.length; g++) {
+        var group = groups[g];
+        var groupVal = parseInt(group);
+        if (groupVal === 0) {
+          // 跳过全零的组
+          continue;
+        }
+
+        var groupStr = '';
+        var padLen = 4 - group.length;
+        var hasZero = false;
+
+        for (var i = 0; i < group.length; i++) {
+          var d = parseInt(group[i]);
+          var pos = group.length - i - 1; // 从右数第几位（0=个位）
+
+          if (d === 0) {
+            hasZero = true;
+          } else {
+            if (hasZero && (groupStr !== '' || result !== '')) {
+              groupStr += digits[0]; // 加零
+            }
+            groupStr += digits[d] + smallUnits[pos];
+            hasZero = false;
+          }
+        }
+
+        // 处理如"一十"应为"十"的情况（仅小写）
+        if (groupStr === '一十' && result === '' && groups.length === 1) {
+          groupStr = '十';
+        }
+
+        var bigIdx = groups.length - g - 1;
+        result += groupStr + bigUnits[bigIdx];
+      }
+
+      // 处理全零情况
+      if (result === '') result = digits[0];
+
+      // 一十开头化简
+      if (result.length >= 2 && result[0] === '一' && result[1] === '十' && len === 2) {
+        result = '十' + result.substring(2);
+      }
+
+      return result;
+    }
+
+    // ========== 中文 → 阿拉伯 ==========
+    function cnToNumber(cnStr) {
+      if (!cnStr || cnStr.trim() === '') return NaN;
+
+      // 先统一：大写 → 小写
+      var text = cnStr.trim();
+      var upperMap = {'壹':'一','贰':'二','叁':'三','肆':'四','伍':'五','陆':'六','柒':'七','捌':'八','玖':'九','拾':'十','佰':'百','仟':'千','零':'零'};
+      for (var key in upperMap) {
+        text = text.split(key).join(upperMap[key]);
+      }
+
+      var result = 0;
+      var currentNum = 0;
+      var hasYi = false;
+      var yiPart = 0;
+      var wanPart = 0;
+
+      // 先处理"亿"和"万"分隔
+      var yiIdx = text.indexOf('亿');
+      var wanIdx = text.indexOf('万');
+
+      if (yiIdx !== -1) {
+        yiPart = parseCnSegment(text.substring(0, yiIdx));
+        text = text.substring(yiIdx + 1);
+      }
+      if (text.indexOf('万') !== -1) {
+        var wIdx = text.indexOf('万');
+        wanPart = parseCnSegment(text.substring(0, wIdx));
+        text = text.substring(wIdx + 1);
+      }
+
+      var gePart = parseCnSegment(text);
+
+      return yiPart * 100000000 + wanPart * 10000 + gePart;
+    }
+
+    function parseCnSegment(seg) {
+      if (!seg || seg.trim() === '') return 0;
+      var s = seg.trim();
+      // 去掉开头的"零"
+      s = s.replace(/^零+/, '');
+
+      if (s === '') return 0;
+
+      var result = 0;
+      var current = 0;
+      var digitMap = {'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+      var unitMap = {'十':10,'百':100,'千':1000};
+
+      // 处理"十"开头的特殊情况（如"十五"）
+      if (s[0] === '十') {
+        current = 1;
+      }
+
+      for (var i = 0; i < s.length; i++) {
+        var ch = s[i];
+        if (digitMap[ch] !== undefined) {
+          current = digitMap[ch];
+        } else if (unitMap[ch] !== undefined) {
+          if (current === 0) current = 1;
+          current *= unitMap[ch];
+          result += current;
+          current = 0;
+        } else if (ch === '零') {
+          // 跳过零
+        }
+      }
+      result += current;
+
+      return result;
+    }
+
+    // ========== 页面交互 ==========
+
+    // Tab 切换
+    document.querySelectorAll('.convert-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.convert-tab').forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        var mode = tab.dataset.mode;
+        document.getElementById('panelNum2Cn').hidden = (mode !== 'num2cn');
+        document.getElementById('panelCn2Num').hidden = (mode !== 'cn2num');
+      });
+    });
+
+    // 阿拉伯 → 中文（实时）
+    var inputNumber = document.getElementById('inputNumber');
+    inputNumber.addEventListener('input', function () {
+      var val = inputNumber.value.trim();
+      if (val === '') {
+        document.getElementById('resultLower').textContent = '--';
+        document.getElementById('resultUpper').textContent = '--';
+        return;
+      }
+      var num = parseFloat(val);
+      if (isNaN(num)) {
+        document.getElementById('resultLower').textContent = '请输入有效数字';
+        document.getElementById('resultUpper').textContent = '请输入有效数字';
+        return;
+      }
+      document.getElementById('resultLower').textContent = numToLower(num);
+      document.getElementById('resultUpper').textContent = numToUpper(num);
+    });
+
+    document.getElementById('btnClearNum').addEventListener('click', function () {
+      inputNumber.value = '';
+      document.getElementById('resultLower').textContent = '--';
+      document.getElementById('resultUpper').textContent = '--';
+      inputNumber.focus();
+    });
+
+    // 中文 → 阿拉伯（实时）
+    var inputChinese = document.getElementById('inputChinese');
+    inputChinese.addEventListener('input', function () {
+      var val = inputChinese.value.trim();
+      if (val === '') {
+        document.getElementById('resultArabic').textContent = '--';
+        return;
+      }
+      var num = cnToNumber(val);
+      if (isNaN(num)) {
+        document.getElementById('resultArabic').textContent = '无法识别，请输入有效中文数字';
+        return;
+      }
+      document.getElementById('resultArabic').textContent = num.toLocaleString('zh-CN');
+    });
+
+    document.getElementById('btnClearCn').addEventListener('click', function () {
+      inputChinese.value = '';
+      document.getElementById('resultArabic').textContent = '--';
+      inputChinese.focus();
+    });
+
+    // 快捷示例
+    var examples = [0, 10, 123, 1001, 12345.67, 500800, 100000000, 9876543210.55];
+    var quickDiv = document.getElementById('quickNums');
+    examples.forEach(function (n) {
+      var btn = document.createElement('button');
+      btn.className = 'quick-num';
+      btn.textContent = n.toLocaleString('zh-CN');
+      btn.addEventListener('click', function () {
+        inputNumber.value = n.toString();
+        inputNumber.dispatchEvent(new Event('input'));
+      });
+      quickDiv.appendChild(btn);
+    });
+
+    // 复制按钮事件
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var targetId = btn.dataset.target;
+        var el = document.getElementById(targetId);
+        var text = el.textContent.trim();
+        if (!text || text === '--') {
+          window.showToast('没有可复制的内容', 'error');
+          return;
+        }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(function () {
+            window.showToast('已复制：' + text, 'success');
+          }).catch(function () {
+            window.showToast('复制失败，请手动复制', 'error');
+          });
+        } else {
+          // fallback
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          window.showToast('已复制：' + text, 'success');
+        }
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
